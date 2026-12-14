@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Capital simulateur</title>
-<meta name="claude:search" content="Jeu de simulation d'investissement façon néobanque sur fond noir : 500 € versés chaque mois à placer en crypto (Bitcoin, Ethereum, Solana), or, actions, ETF, PEA, compte-titres et Livret A. Les cours partent des valeurs réelles de décembre 2026 puis évoluent selon un marché simulé, avec une horloge réelle que l'on peut accélérer jusqu'à un an par seconde. Graphiques animés, positions, dividendes, plans d'investissement mensuels automatiques, fiscalité simplifiée, fil d'actualités et bouton pour recommencer la partie.">
+<meta name="claude:search" content="Jeu de simulation d'investissement façon néobanque sur fond noir : 500 € versés chaque mois à placer en crypto (Bitcoin, Ethereum, Solana), or, actions, ETF, PEA, compte-titres et Livret A. Les cours partent des valeurs réelles de décembre 2026 puis évoluent selon un marché simulé, avec une horloge réelle que l'on peut accélérer jusqu'à un an par seconde. Onglets Placements et Portefeuille, bilan de fin d'année comparé à tous les placements, graphiques animés, positions, dividendes, plans d'investissement mensuels automatiques, fiscalité simplifiée, fil d'actualités et bouton pour recommencer la partie.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .speed button{flex:none;min-height:38px;padding:0 11px;border-radius:11px;font-size:13px;font-weight:500;color:var(--mut);white-space:nowrap}
 .speed button[aria-pressed=true]{background:#fff;color:#000}
 .wrap{max-width:1240px;margin:auto;padding:0 max(16px,4vw,env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(16px,4vw,env(safe-area-inset-left,0px))}
-.hero{padding:28px 0 8px}
+.hero{padding:18px 0 8px}
 .lbl{font-size:14px;color:var(--mut)}
 .total{font-size:clamp(38px,7vw,56px);font-weight:600;letter-spacing:-.035em;line-height:1.05;margin:4px 0 6px}
 .delta{font-size:15px;font-weight:500}
@@ -118,6 +118,23 @@ button.row:hover{background:var(--s1)}
 #toasts div{background:#fff;color:#000;border-radius:16px;padding:11px 16px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:t .25s ease-out}
 @keyframes t{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){#toasts div{animation:none}}
+.cols[hidden]{display:none}
+.tabs2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:22px}
+.tabs2 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 18px;border-radius:20px;background:var(--s1);border:1px solid var(--line);text-align:left;min-height:64px}
+.tabs2 span{font-size:14px;color:var(--mut)}
+.tabs2 b{font-size:clamp(18px,3.6vw,24px);font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.tabs2 button[aria-selected=true]{background:#fff;color:#000;border-color:#fff}
+.tabs2 button[aria-selected=true] span{color:#5a5a62}
+.br{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 5.4em;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+.br .bn{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}
+.br .bn em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.br .ic{width:24px;height:24px;font-size:8px}
+.bt{height:10px;background:var(--s2);border-radius:5px;overflow:hidden}
+.bt i{display:block;height:100%;border-radius:5px}
+.br b{text-align:right;font-weight:600}
+.br.me{background:var(--s2);border-radius:12px;padding:8px 10px;margin:4px -10px}
+.br.me .bt{background:#2c2c33}
+@media(max-width:480px){.br{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.8em;gap:8px}}
 .foot{font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:18px;margin-top:10px;line-height:1.6}
 </style>
 </head>
@@ -130,35 +147,31 @@ button.row:hover{background:var(--s1)}
 </div></header>
 
 <main class="wrap">
+  <div class="tabs2" id="tabs2" role="tablist">
+    <button type="button" role="tab" data-v="inv"><span>Placements</span><b id="tInv"></b></button>
+    <button type="button" role="tab" data-v="wal"><span>Portefeuille</span><b id="tWal"></b></button>
+  </div>
   <section class="hero">
-    <div class="lbl" id="hLbl">Valeur totale</div>
+    <div class="lbl" id="hLbl">Argent placé</div>
     <div class="total" id="total">0,00 €</div>
     <div class="delta" id="pdelta"></div>
-    <svg class="chart" id="pchart" aria-label="Évolution de la valeur du portefeuille"></svg>
+    <svg class="chart" id="pchart" aria-label="Évolution"></svg>
     <div class="ranges" id="pranges"></div>
   </section>
 
-  <div class="cols">
+  <div class="cols" id="vInv">
     <div>
       <section>
         <h2>Positions</h2>
         <div id="positions"></div>
       </section>
-      <section>
+      <section id="mkSec">
         <h2>Marchés</h2>
         <div class="tabs" id="filters"></div>
         <div id="markets"></div>
       </section>
     </div>
     <div>
-      <div class="card">
-        <h3>Espèces disponibles</h3>
-        <div class="big" id="cash">0 €</div>
-        <div class="bar"><i id="mbar"></i></div>
-        <div class="kv"><span id="nextDep">Prochain versement</span><span>+500,00 €</span></div>
-        <div class="kv"><span>Total versé</span><span id="depTot"></span></div>
-        <div class="kv"><span>Impôts payés</span><span id="taxTot"></span></div>
-      </div>
       <div class="card">
         <h3>Livret A</h3>
         <div class="big" id="livBal"></div>
@@ -189,16 +202,45 @@ button.row:hover{background:var(--s1)}
         <button class="sw" id="reinv" role="switch" aria-checked="false"><span>Réinvestir automatiquement</span><i></i></button>
       </div>
       <section>
+        <h2>Bilans annuels</h2>
+        <div id="reps"></div>
+      </section>
+      <section>
         <h2>Actualités</h2>
         <div class="news" id="news"></div>
       </section>
+    </div>
+  </div>
+
+  <div class="cols" id="vWal" hidden>
+    <div>
+      <div class="card">
+        <h3>Espèces disponibles</h3>
+        <div class="big" id="cash">0 €</div>
+        <div class="bar"><i id="mbar"></i></div>
+        <div class="kv"><span id="nextDep">Prochain versement</span><span>+500,00 €</span></div>
+        <div class="btns"><button class="b1" id="wInv">Investir</button><button class="b2" id="wLiv">Verser sur le Livret A</button></div>
+      </div>
       <section>
         <h2>Transactions</h2>
         <div class="tx" id="tx"></div>
       </section>
     </div>
+    <div>
+      <div class="card">
+        <h3>Patrimoine total</h3>
+        <div class="big" id="patTot"></div>
+        <div class="kv"><span>Argent placé</span><span id="sPl"></span></div>
+        <div class="kv"><span>Portefeuille</span><span id="sWa"></span></div>
+        <div class="kv"><span>Total versé</span><span id="depTot"></span></div>
+        <div class="kv"><span>Plus-values nettes</span><span id="sGain"></span></div>
+        <div class="kv"><span>Dividendes reçus</span><span id="sDiv"></span></div>
+        <div class="kv"><span>Impôts payés</span><span id="taxTot"></span></div>
+      </div>
+      <p class="info">Les 500 € arrivent dans le portefeuille le 1er de chaque mois. Tant qu'il reste dans le portefeuille, cet argent ne rapporte rien : placez-le en bourse, en crypto, en or ou sur le Livret A depuis l'onglet Placements.</p>
+    </div>
   </div>
-  <p class="foot">Cours de départ réels au 11–14 décembre 2026 (Bitcoin ≈ 44 400 €, Ethereum ≈ 1 374 €, Solana ≈ 53,50 €, or ≈ 3 690 $/once, CAC 40 8 230 pts, S&amp;P 500 7 066 pts, Apple 338,65 $, Nvidia 127,53 $, TotalEnergies 76,48 €, Livret A 1,7 %). Le prix de l'ETF MSCI World est approximatif. Tout ce qui suit est simulé : volatilité, cycles, krachs et actualités sont imaginés. Frais de 1 € par ordre (plans programmés gratuits), flat tax de 30 % sur les plus-values et dividendes du compte-titres et sur les plus-values des cryptos, dividendes versés aux dates habituelles de chaque titre (rendements approximatifs), PEA exonéré après 5 ans (17,2 % de prélèvements sociaux). Tous les marchés sont ouverts 24 h/24, 7 j/7. Ce jeu n'est pas un conseil en investissement.</p>
+  <p class="foot">Cours de départ réels au 11–14 décembre 2026 (Bitcoin ≈ 44 400 €, Ethereum ≈ 1 374 €, Solana ≈ 53,50 €, or ≈ 3 690 $/once, CAC 40 8 230 pts, S&amp;P 500 7 066 pts, Apple 338,65 $, Nvidia 127,53 $, Take-Two 231,96 $, TotalEnergies 76,48 €, Livret A 1,7 %). Le prix de l'ETF MSCI World est approximatif. Tout ce qui suit est simulé : volatilité, cycles, krachs et actualités sont imaginés. Frais de 1 € par ordre (plans programmés gratuits), flat tax de 30 % sur les plus-values et dividendes du compte-titres et sur les plus-values des cryptos, dividendes versés aux dates habituelles de chaque titre (rendements approximatifs), PEA exonéré après 5 ans (17,2 % de prélèvements sociaux). Tous les marchés sont ouverts 24 h/24, 7 j/7. Ce jeu n'est pas un conseil en investissement.</p>
 </main>
 
 <div class="sheet" id="sheet" hidden><div class="panel" id="sp" role="dialog" aria-modal="true"></div></div>
@@ -218,11 +260,13 @@ const A=[
  {id:'CAC',n:'ETF CAC 40',k:'etf',pea:1,mkt:'eu',p:82.3,mu:.035,s:.17,r:.85,c:'#1d3f8f',t:'ETF · 40 entreprises FR',ab:'40',dv:{y:.028,m:[6],d:10}},
  {id:'AAPL',n:'Apple',k:'stk',mkt:'us',p:+(338.65/USD).toFixed(2),mu:.085,s:.28,r:.72,c:'#2b2b30',t:'Action US',dv:{y:.0045,m:[1,4,7,10],d:14}},
  {id:'NVDA',n:'Nvidia',k:'stk',mkt:'us',p:+(127.53/USD).toFixed(2),mu:.13,s:.5,r:.66,c:'#5d8c00',t:'Action US',dv:{y:.0003,m:[2,5,8,11],d:27}},
+ {id:'TTWO',n:'Take-Two Interactive',k:'stk',mkt:'us',p:+(231.96/USD).toFixed(2),mu:.09,s:.36,r:.6,c:'#0b6e75',t:'Action US · jeux vidéo',ab:'TTWO'},
  {id:'TTE',n:'TotalEnergies',k:'stk',pea:1,mkt:'eu',p:76.48,mu:.02,s:.24,r:.5,c:'#d6311c',t:'Action FR',dv:{y:.045,m:[0,3,6,9],d:3}}
 ];
 const AM=Object.fromEntries(A.map(a=>[a.id,a]));
 const SPEEDS=[['Pause',0],['Temps réel',1],['1 s = 1 min',60],['1 s = 1 h',3600],['1 s = 1 jour',86400],['1 s = 1 sem.',604800],['1 s = 1 mois',2629800],['1 s = 1 an',31557600]];
 const RANGES=[['1H',HOUR],['1J',DAY],['1S',7*DAY],['1M',30*DAY],['1A',365*DAY],['Max',Infinity]];
+const CUR=id=>id==='PF'?total():id==='INV'?total()-S.cash:id==='CASH'?S.cash:S.px[id];
 const RES=[['s',2e3,1800],['m',MIN,2880],['h',HOUR,24*45],['d',DAY,4000]];
 const FILTERS=[['all','Tout'],['cry','Crypto'],['stk','Actions'],['etf','ETF'],['gold','Or']];
 const HALVING=new Date(2028,3,17).getTime();
@@ -242,6 +286,8 @@ const NEWS=[
  ['Nvidia abaisse ses prévisions : les commandes IA ralentissent',{NVDA:-.15,SPX:-.012},-1],
  ['Apple dévoile une nouvelle gamme et rassure sur l\'iPhone',{AAPL:.07},1],
  ['Apple visé par une amende record de Bruxelles',{AAPL:-.06},-1],
+ ['GTA VI pulvérise les records de ventes',{TTWO:.18},1],
+ ['Take-Two repousse la sortie de son prochain jeu phare',{TTWO:-.13},-1],
  ['TotalEnergies relève son dividende',{TTE:.05},1],
  ['Le baril de pétrole s\'effondre de 12 %',{TTE:-.08},-1],
  ['Le CAC 40 porté par le luxe et les banques',{CAC:.025,CW8:.004},1],
@@ -270,12 +316,12 @@ let S;
 function fresh(){
   const t=Date.now();
   const s={v:1,t,start:t,sp:1,cash:0,dep:0,tax:0,
-    liv:{bal:0,min:0,acc:0,rate:1.7},pea:{cash:0,dep:0,open:t},plans:[],divT:0,reinv:false,
+    liv:{bal:0,min:0,acc:0,rate:1.7},pea:{cash:0,dep:0,open:t},plans:[],divT:0,reinv:false,reports:[],
     infl:2.9,estr:2.15,reg:{eq:0,cry:0},flags:{},
     px:{},p0:{},k:{},pos:{},hist:{},tx:[],news:[]};
   for(const a of A){s.px[a.id]=a.p;s.p0[a.id]=a.p;s.k[a.id]={pz:0,pdt:0,pj:0}}
   S=s;
-  deposit();
+  deposit();S.ys=ysNew();
   pushNews('Bienvenue. Vos premiers 500 € sont arrivés : à vous de les faire fructifier.',0);
   record(true);
   return s;
@@ -290,7 +336,7 @@ const posVal=()=>Object.entries(S.pos).reduce((s,[k,p])=>s+p.q*S.px[k.split(':')
 const total=()=>S.cash+S.liv.bal+S.pea.cash+posVal();
 
 function record(force){
-  const vals=S.px;vals.PF=total();
+  const vals=S.px;vals.PF=total();vals.INV=vals.PF-S.cash;vals.CASH=S.cash;
   for(const id in vals){
     const H=S.hist[id]||(S.hist[id]={s:[],m:[],h:[],d:[]});
     for(const [k,i,n] of RES){
@@ -298,7 +344,7 @@ function record(force){
       if(force||!last||Math.floor(last[0]/i)!==Math.floor(S.t/i)){arr.push([S.t,vals[id]]);if(arr.length>n)arr.splice(0,arr.length-n)}
     }
   }
-  delete vals.PF;
+  delete vals.PF;delete vals.INV;delete vals.CASH;
 }
 
 const REG={eq:[{m:0,v:1},{m:-.3,v:1.65}],cry:[{m:0,v:.85},{m:.75,v:1.1},{m:-.65,v:1.2}]};
@@ -327,6 +373,8 @@ function newDay(d){
   const D=d.getDate(),M=d.getMonth();
   if(D===1||D===16){S.liv.acc+=S.liv.min*S.liv.rate/100/24;S.liv.min=S.liv.bal}
   if(D===1&&M===0&&S.liv.acc>0){const i=Math.round(S.liv.acc*100)/100;S.liv.bal+=i;S.liv.min+=i;addTx('Intérêts Livret A',i);toast('Intérêts du Livret A crédités : '+EUR.format(i));S.liv.acc=0}
+  S.ys.lr+=S.liv.rate;S.ys.ld++;
+  if(D===1&&M===0){S.reports.unshift(buildRep(true));S.reports.length=Math.min(S.reports.length,40);S.ys=ysNew();S.repNew=1}
   if(D===1){
     S.infl=Math.min(9,Math.max(-.5,S.infl+(2-S.infl)*.07+gauss()*.22));
     S.estr=Math.min(6,Math.max(0,S.estr+(2-S.estr)*.05+gauss()*.12));
@@ -365,12 +413,12 @@ function step(dt){
 function advance(ms){
   if(ms<=0)return;
   const n=Math.min(120,Math.ceil(ms/(5*MIN)));const dt=ms/n;
-  for(let i=0;i<n;i++)step(dt);
+  for(let i=0;i<n;i++){step(dt);if(S.repNew)break}
 }
 
 /* series */
 function series(id,span){
-  const H=S.hist[id];if(!H)return[[S.t,id==='PF'?total():S.px[id]]];
+  const H=S.hist[id];if(!H)return[[S.t,CUR(id)]];
   const from=S.t-span;let out=[];let edge=Infinity;
   for(const k of ['s','m','h','d']){
     const a=H[k];
@@ -378,7 +426,7 @@ function series(id,span){
     if(a.length)edge=Math.min(edge,a[0][0]);
   }
   out.reverse();
-  out.push([S.t,id==='PF'?total():S.px[id]]);
+  out.push([S.t,CUR(id)]);
   return out;
 }
 function sample(pts,t0,t1,n){
@@ -419,7 +467,7 @@ function draw(svg,id,span,key){
   else{c.lo=Math.min(lo,c.lo+(lo-c.lo)*.1);c.hi=Math.max(hi,c.hi+(hi-c.hi)*.1)}
   const X=t=>t1>t0?(t-t0)/(t1-t0)*w:w,Y=v=>h-(v-c.lo)/(c.hi-c.lo)*h;
   const P=pts.map(p=>[X(p[0]),Y(p[1])]);if(P.length===1)P.unshift([0,P[0][1]]);
-  const up=pts[pts.length-1][1]>=pts[0][1],col=up?'#22d17a':'#ff5b5f';
+  const up=pts[pts.length-1][1]>=pts[0][1],col=id==='CASH'?'#ffffff':up?'#22d17a':'#ff5b5f';
   const d=smooth(P),L=P[P.length-1];
   at(c.ln,{d,stroke:col});at(c.ar,{d:d+`L${f1(L[0])} ${h}L${f1(P[0][0])} ${h}Z`});
   c.st.forEach(s=>s.setAttribute('stop-color',col));
@@ -462,12 +510,15 @@ function live(){
   const d=new Date(S.t);
   $('ckT').textContent=fT.format(d);
   const ds=fD.format(d);$('ckD').textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
-  const r=draw($('pchart'),'PF',RANGES.find(x=>x[0]===UI.pr)[1],'pf');
-  const hp=r&&r.hp,tv=hp?hp[1]:total();
+  const inv=UI.tab==='inv',sid=inv?'INV':'CASH';
+  const r=draw($('pchart'),sid,RANGES.find(x=>x[0]===UI.pr)[1],'pf');
+  const hp=r&&r.hp,tv=hp?hp[1]:CUR(sid);
   $('total').textContent=EUR.format(tv);
-  $('hLbl').textContent=hp?fSH.format(new Date(hp[0])):'Valeur totale';
+  $('hLbl').textContent=hp?fSH.format(new Date(hp[0])):inv?'Argent placé':'Portefeuille';
   if(hp){const ch=hp[1]-r.pts[0][1];$('pdelta').className='delta '+(ch>=0?'up':'dn');$('pdelta').textContent=sgn(ch)+' sur la période'}
-  else{const g=tv-S.dep;$('pdelta').className='delta '+(g>=0?'up':'dn');$('pdelta').textContent=`${sgn(g)} (${pct(S.dep?g/S.dep:0)}) par rapport aux ${EUR.format(S.dep)} versés`}
+  else if(inv){const g=total()-S.dep,base=S.dep-S.cash;$('pdelta').className='delta '+(g>=0?'up':'dn');$('pdelta').textContent=`${sgn(g)} (${pct(base>0?g/base:0)}) de plus-values sur ${EUR.format(Math.max(0,base))} investis`}
+  else{$('pdelta').className='delta mut';$('pdelta').textContent='Prochain versement de 500 € le '+fS.format(new Date(d.getFullYear(),d.getMonth()+1,1))}
+  $('tInv').textContent=EUR.format(total()-S.cash);$('tWal').textContent=EUR.format(S.cash);
   if(UI.sheet)liveSheet();
 }
 function render(){
@@ -484,6 +535,11 @@ function render(){
   $('mbar').style.width=((S.t-pm)/(nm-pm)*100).toFixed(1)+'%';
   $('nextDep').textContent='Prochain versement le '+fS.format(nm);
   $('depTot').textContent=EUR.format(S.dep);$('taxTot').textContent=EUR.format(S.tax);
+  const tt=total(),gg=tt-S.dep;$('patTot').textContent=EUR.format(tt);$('sPl').textContent=EUR.format(tt-S.cash);$('sWa').textContent=EUR.format(S.cash);
+  $('sGain').textContent=sgn(gg);$('sGain').className=gg>=0?'up':'dn';$('sDiv').textContent=EUR.format(S.divT);
+  const cr=buildRep(false);
+  $('reps').innerHTML=[`<button class="row" data-rep="cur"><span class="nm"><b>${cr.y} en cours</b><span>Depuis le ${fS.format(new Date(cr.from))}</span></span><span class="px"><b class="${cr.ret>=0?'up':'dn'}">${pct(cr.ret)}</b><span class="mut">${sgn(cr.gain)}</span></span></button>`]
+    .concat(S.reports.map((r,i)=>`<button class="row" data-rep="${i}"><span class="nm"><b>Bilan ${r.y}</b><span>Valeur finale ${EUR.format(r.end)}</span></span><span class="px"><b class="${r.ret>=0?'up':'dn'}">${pct(r.ret)}</b><span class="mut">${sgn(r.gain)}</span></span></button>`)).join('');
   $('livBal').textContent=EUR.format(S.liv.bal);
   $('livRate').textContent=String(S.liv.rate).replace('.',',')+' %';
   $('livAcc').textContent=EUR.format(S.liv.acc);
@@ -663,7 +719,7 @@ function planDlg(i,pre){
 
 /* dialogs */
 function dialog(html,bind){$('dp').innerHTML=html;$('dlg').hidden=false;bind();const i=$('dp').querySelector('input');if(i)i.focus()}
-function closeDlg(){$('dlg').hidden=true}
+function closeDlg(){$('dlg').hidden=true;if(S&&S.spPrev!=null){setSpeed(S.spPrev);S.spPrev=null}}
 function moneyDlg(title,info,max,cta,act){
   dialog(`<div class="ph"><b style="font-size:20px">${title}</b><button class="x" id="dx" aria-label="Fermer">×</button></div>
   <p class="info">${info}</p><div class="amt"><input id="damt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Montant"><span>€</span></div>
@@ -685,11 +741,52 @@ $('peaOut').onclick=()=>{
 $('reset').onclick=()=>dialog(`<div class="ph"><b style="font-size:20px">Recommencer depuis le début ?</b><button class="x" id="dx" aria-label="Fermer">×</button></div><p>Votre portefeuille, l'historique et l'horloge repartent de zéro, aux cours réels d'aujourd'hui.</p><div class="btns"><button class="b2" id="dno">Annuler</button><button class="b1" id="dyes">Recommencer</button></div>`,()=>{
   $('dx').onclick=$('dno').onclick=closeDlg;$('dyes').onclick=()=>{fresh();for(const k in CH)CH[k].lo=null;closeDlg();closeSheet();setSpeed(1);save();render();live()}});
 
+/* tabs & reports */
+function setTab(v){UI.tab=v==='wal'?'wal':'inv';try{localStorage.setItem('capital-tab',UI.tab)}catch(e){}
+  for(const b of $('tabs2').children)b.setAttribute('aria-selected',b.dataset.v===UI.tab);
+  $('vInv').hidden=UI.tab!=='inv';$('vWal').hidden=UI.tab!=='wal';render();live()}
+try{UI.tab=localStorage.getItem('capital-tab')||'inv'}catch(e){UI.tab='inv'}
+$('tabs2').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.v)};
+$('wInv').onclick=()=>{setTab('inv');$('mkSec').scrollIntoView({behavior:'smooth'})};
+$('wLiv').onclick=()=>$('livIn').click();
+function ysNew(){return{y:new Date(S.t).getFullYear(),t:S.t,val:total(),px:{...S.px},dep:S.dep,div:S.divT,tax:S.tax,lr:0,ld:0}}
+function buildRep(final){
+  const y=S.ys,end=total(),flows=S.dep-y.dep,gain=end-y.val-flows,den=y.val+flows/2;
+  return{y:y.y,from:y.t,to:S.t,final,start:y.val,end,flows,gain,ret:den>1?gain/den:0,div:S.divT-y.div,tax:S.tax-y.tax,
+    liv:y.ld?y.lr/y.ld:S.liv.rate,infl:S.infl,rows:A.filter(a=>y.px[a.id]).map(a=>({id:a.id,pct:S.px[a.id]/y.px[a.id]-1}))};
+}
+function showReport(r){
+  if(!r)return;
+  const frac=Math.min(1,(r.to-r.from)/YEAR);
+  const items=r.rows.map(x=>({a:AM[x.id],n:AM[x.id].n,pct:x.pct})).filter(x=>x.a)
+    .concat([{a:LIV,n:'Livret A',pct:r.liv/100*frac},{me:1,n:'Votre patrimoine',pct:r.ret}]).sort((a,b)=>b.pct-a.pct);
+  const mx=Math.max(...items.map(x=>Math.abs(x.pct)),1e-9);
+  const others=items.filter(x=>!x.me),beat=others.filter(x=>x.pct<r.ret).length;
+  const best=others[0],last=new Date(r.final?r.to-MIN:r.to);
+  dialog(`<div class="ph"><div class="nm"><b style="font-size:22px">${r.final?'Bilan '+r.y:r.y+' en cours'}</b><span>${fS.format(new Date(r.from))} – ${fS.format(last)}</span></div><button class="x" id="dx" aria-label="Fermer">×</button></div>
+  <div class="lbl">Performance de votre patrimoine (placements et portefeuille)</div>
+  <div class="total ${r.ret>=0?'up':'dn'}" style="margin-bottom:2px">${pct(r.ret)}</div>
+  <div class="delta ${r.gain>=0?'up':'dn'}">${sgn(r.gain)} de gains sur la période</div>
+  <div style="margin:16px 0">
+    <div class="kv"><span>Valeur au début</span><span>${EUR.format(r.start)}</span></div>
+    <div class="kv"><span>Versements reçus</span><span>+${EUR.format(r.flows)}</span></div>
+    <div class="kv"><span>Valeur à la fin</span><b>${EUR.format(r.end)}</b></div>
+    <div class="kv"><span>Dividendes reçus</span><span>${EUR.format(r.div)}</span></div>
+    <div class="kv"><span>Impôts payés</span><span>${EUR.format(r.tax)}</span></div>
+    <div class="kv"><span>Inflation</span><span>${r.infl.toFixed(1).replace('.',',')} %</span></div>
+  </div>
+  <h2 style="font-size:18px">Comparaison avec tous les placements</h2>
+  <p class="info" style="margin:0 0 8px">Votre patrimoine fait mieux que ${beat} des ${others.length} placements sur la période. Le meilleur : ${esc(best.n)} (${pct(best.pct)}).</p>
+  ${items.map(x=>`<div class="br${x.me?' me':''}"><span class="bn">${x.me?'':icon(x.a)}<em>${esc(x.n)}</em></span><span class="bt"><i style="width:${(Math.abs(x.pct)/mx*100).toFixed(1)}%;background:${x.me?'#fff':x.pct>=0?'var(--up)':'var(--dn)'}"></i></span><b class="${x.pct>=0?'up':'dn'}">${pct(x.pct)}</b></div>`).join('')}
+  <p class="info" style="margin-top:10px">Votre performance tient compte des 500 € versés chaque mois : seuls les gains réels sont comptés. Livret A au taux moyen de ${r.liv.toFixed(2).replace('.',',')} %${frac<1?', au prorata de la période':''}.</p>
+  <div class="btns"><button class="b1" id="rgo">Continuer</button></div>`,()=>{$('dx').onclick=$('rgo').onclick=closeDlg});
+}
+
 /* toasts */
 function toast(t){const el=document.createElement('div');el.textContent=t;$('toasts').prepend(el);while($('toasts').children.length>3)$('toasts').lastChild.remove();setTimeout(()=>el.remove(),2400)}
 
 /* events */
-const rowOpen=e=>{const pl=e.target.closest('#plans .row');if(pl)return planDlg(+pl.dataset.i);const r=e.target.closest('#positions .row,#markets .row');if(r)openSheet(r.dataset.id,r.dataset.env)};
+const rowOpen=e=>{const rp=e.target.closest('#reps .row');if(rp)return showReport(rp.dataset.rep==='cur'?buildRep(false):S.reports[+rp.dataset.rep]);const pl=e.target.closest('#plans .row');if(pl)return planDlg(+pl.dataset.i);const r=e.target.closest('#positions .row,#markets .row');if(r)openSheet(r.dataset.id,r.dataset.env)};
 $('plNew').onclick=()=>planDlg(null);
 $('reinv').onclick=()=>{S.reinv=!S.reinv;render();save()};
 document.addEventListener('pointerup',e=>{if(e.button===0)rowOpen(e)});
@@ -719,16 +816,16 @@ function save(){
   try{localStorage.setItem(LS,js)}catch(e){}
   if(DB&&Date.now()-lastDb>15e3){lastDb=Date.now();DB.set({json:js,saved:lastSave}).catch(()=>{})}
 }
-function load(o){S=o;S.plans=S.plans||[];S.divT=S.divT||0;S.reinv=!!S.reinv;for(const a of A){if(S.px[a.id]==null){S.px[a.id]=a.p;S.p0[a.id]=a.p}S.k[a.id]=S.k[a.id]||{pz:0,pdt:0,pj:0}}}
+function load(o){S=o;S.reports=S.reports||[];S.plans=S.plans||[];S.divT=S.divT||0;S.reinv=!!S.reinv;for(const a of A){if(S.px[a.id]==null){S.px[a.id]=a.p;S.p0[a.id]=a.p}S.k[a.id]=S.k[a.id]||{pz:0,pdt:0,pj:0}}if(!S.ys)S.ys=ysNew()}
 function start(data){
   let o=data&&valid(data.S)?data.S:null;
   if(!o){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(valid(j))o=j}catch(e){}}
   if(o)load(o);else fresh();
   window.claude?.hot?.snapshot?.(()=>({S}));
-  setSpeed(S.sp);setPR(UI.pr);setF(UI.f);render();live();
+  setSpeed(S.sp);setPR(UI.pr);setF(UI.f);setTab(UI.tab);
   let last=performance.now(),lastUI=0;
   const tick=(now,max)=>{const re=Math.min(max,now-last);last=now;const x=SPEEDS[S.sp][1];if(x)advance(re*x);if(Date.now()-lastSave>5000)save()};
-  const loop=now=>{tick(now,250);live();if(now-lastUI>250){lastUI=now;render()}requestAnimationFrame(loop)};
+  const loop=now=>{tick(now,250);if(S.repNew){S.repNew=0;if(S.sp){S.spPrev=S.sp;setSpeed(0)}showReport(S.reports[0])}live();if(now-lastUI>250){lastUI=now;render()}requestAnimationFrame(loop)};
   requestAnimationFrame(loop);
   setInterval(()=>{if(document.hidden)tick(performance.now(),1000)},1000);
   (async()=>{try{
